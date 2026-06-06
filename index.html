@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOTHAM NETWORK: SECURE TRANSMISSION</title>
+    <style>
+        /* BASE THEME & RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #0B0C10;
+            color: #66FCF1;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(31, 40, 51, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(31, 40, 51, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        #batCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        header {
+            border: 1px solid #1F2833;
+            background: rgba(11, 12, 16, 0.85);
+            padding: 30px;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(102, 252, 241, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .network-status {
+            font-size: 0.8rem;
+            color: #FFD700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .network-status::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: #FFD700;
+            border-radius: 50%;
+            animation: blink 1.5s infinite;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #66FCF1;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(102, 252, 241, 0.3);
+        }
+
+        .subtitle {
+            color: #FFD700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .widget {
+            border: 1px solid #1F2833;
+            background: rgba(31, 40, 51, 0.2);
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .widget h3 {
+            font-size: 0.9rem;
+            color: #85929E;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .widget .status-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #66FCF1;
+        }
+
+        .bat-signal-btn {
+            grid-column: 1 / -1;
+            background: transparent;
+            border: 1px solid #FFD700;
+            color: #FFD700;
+            padding: 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.1);
+        }
+
+        .bat-signal-btn:hover {
+            background: rgba(255, 215, 0, 0.1);
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+        }
+
+        /* DOSSIER & DECRYPTED CONTENT */
+        .dossier-box {
+            border: 1px solid #1F2833;
+            background: rgba(11, 12, 16, 0.9);
+            padding: 30px;
+            border-radius: 4px;
+        }
+
+        .dossier-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #1F2833;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #85929E;
+        }
+
+        .encrypted-text {
+            line-height: 1.6;
+            font-size: 1rem;
+            color: #C5C6C7;
+            white-space: pre-line;
+        }
+
+        /* HIDDEN CONTENT INITIAL STATE */
+        .hidden-payload {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            margin-top: 20px;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        .payload-img {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #1F2833;
+            border-radius: 6px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .birthday-letter {
+            color: #FFFFFF;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            text-align: left;
+            background: rgba(31, 40, 51, 0.3);
+            padding: 25px;
+            border-left: 4px solid #66FCF1;
+            border-radius: 4px;
+            width: 100%;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background-color: #66FCF1;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #1F2833;
+            letter-spacing: 1px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="batCanvas"></canvas>
+
+    <div class="bat-container">
+        
+        <header>
+            <div class="network-status">INCOMING SECURE TRANSMISSION</div>
+            <h1>BATCOMPUTER MAINFRAME</h1>
+            <div class="subtitle">FROM: NIGHTWING // TO: BATMAN</div>
+        </header>
+
+        <div class="grid-dashboard">
+            <div class="widget">
+                <h3>SOURCE ORIGIN</h3>
+                <div class="status-value" style="color: #66FCF1;">BLÜDHAVEN PROXY</div>
+            </div>
+            
+            <div class="widget">
+                <h3>DECRYPTION STATUS</h3>
+                <div class="status-value" id="crypto-status" style="color: #FFD700;">LOCKED</div>
+            </div>
+
+            <button class="bat-signal-btn" id="decrypt-btn" onclick="decryptTransmission()">
+                ⚡ DECRYPT SECURE MESSAGE ⚡
+            </button>
+        </div>
+
+        <div class="dossier-box">
+            <div class="dossier-header">
+                <span>FILE: NW_TO_BM_BDAY.LOG</span>
+                <span>SECURITY: LEVEL 5 EYES ONLY</span>
+            </div>
+            
+            <!-- Default placeholder showing before click -->
+            <div class="encrypted-text" id="terminal-prompt">
+                [SYSTEM]: Transmission intercepted. Secure biometric handshake required. 
+                
+                Click the tactical decryption switch above to bypass firewall logs and view the payload data.
+            </div>
+
+            <!-- The full automated surprise that appears on click -->
+            <div class="hidden-payload" id="secure-payload">
+                
+                <!-- Nightwing and Batman Image -->
+                <img class="payload-img" src="https://i.postimg.cc/BvzwNKsg/c1721f13ac7c66d3c0b60b5ce0f76fbd.jpg" alt="Nightwing and Batman">
+                
+                <!-- Your exact custom message text -->
+                <div class="birthday-letter">
+                    happy birthday to my Hana I wish you a wonderful happy year even though your life is indeed happy since I'm already part in it please take care of yourself I wish you nothing other than being happy and satisfied and I'm always ALWAYS praying for you and I mean it .
+                    <br><br>
+                    <strong>From your nightwing xoxo</strong>
+                </div>
+
+                <!-- I've got your back Meme Image -->
+                <img class="payload-img" src="https://i.postimg.cc/qqTwZcYH/25c139ce07dc2bcd9ad7ccc655d95ac7.jpg" alt="I got your back">
+                
+            </div>
+            <span class="cursor" id="terminal-cursor"></span>
+        </div>
+
+        <footer>
+            GOTHAM COMS SUBSYSTEM // SECURED TERMINAL
+        </footer>
+    </div>
+
+    <script>
+        // BACKGROUND MATRIX PARTICLES
+        const canvas = document.getElementById('batCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedY = -(Math.random() * 0.6 + 0.2);
+                this.alpha = Math.random() * 0.4 + 0.1;
+            }
+            update() {
+                this.y += this.speedY;
+                if (this.y < 0) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = `rgba(102, 252, 241, ${this.alpha})`;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        const particles = Array.from({ length: 40 }, () => new Particle());
+        let signalPulse = 0;
+        let triggerPulse = false;
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+
+            if (triggerPulse) {
+                signalPulse += 8;
+                ctx.strokeStyle = `rgba(255, 215, 0, ${1 - (signalPulse / (width * 0.5))})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(width / 2, height / 2, signalPulse, 0, Math.PI * 2);
+                ctx.stroke();
+                if (signalPulse > width * 0.5) triggerPulse = false;
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // DECRYPTION INTERACTION FUNCTION
+        function decryptTransmission() {
+            triggerPulse = true;
+            signalPulse = 0;
+
+            // Update tactical dashboard telemetry
+            document.getElementById('crypto-status').textContent = "ACCESS GRANTED";
+            document.getElementById('crypto-status').style.color = "#00FF66";
+            document.getElementById('decrypt-btn').style.display = 'none';
+            document.getElementById('terminal-prompt').style.display = 'none';
+            
+            // Unveil the secret images and letter sequence
+            document.getElementById('secure-payload').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
